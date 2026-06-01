@@ -287,15 +287,30 @@ input, textarea { font-family: inherit; border: none; outline: none; background:
  * frosted glass with explicit DARK text (so nothing inherits white-on-white);
  * chrome on the backdrop is dark glass with light text.
  */
-body {
-  color: var(--on-bg);
+/* Solid dark base on html+body so no area can ever show through as black —
+   even on a tall chat page or while the mobile address bar animates. */
+html { background: var(--bg); }
+body { color: var(--on-bg); background: var(--bg); }
+
+/* Aurora glow as a FIXED real layer behind content. This replaces
+   `background-attachment: fixed`, which is broken on mobile browsers (iOS
+   Safari leaves gaps / doesn't cover on scroll). A fixed element covers the
+   visual viewport reliably everywhere. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
     radial-gradient(72% 56% at 15% 6%, rgba(42, 91, 212, 0.20), transparent 60%),
-    radial-gradient(60% 55% at 90% 98%, rgba(244, 182, 42, 0.10), transparent 60%),
-    var(--bg);
-  background-attachment: fixed;
+    radial-gradient(60% 55% at 90% 98%, rgba(244, 182, 42, 0.10), transparent 60%);
 }
 .grain { display: none; }
+
+/* Use dynamic viewport height on mobile (100vh includes the address bar and
+   overflows; 100dvh tracks the visible area). vh fallback for old browsers. */
+.app, .landing, .chat { min-height: 100vh; min-height: 100dvh; }
 
 /* Logo straight on the backdrop — no overlay. */
 .logo-chip { background: transparent; padding: 0; }
@@ -351,3 +366,23 @@ body {
 .askbar-send { background: rgba(42, 91, 212, 0.92); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
 .askbar-send:hover { background: var(--blue-bright); }
 .askbar-send:disabled { background: rgba(11, 16, 32, 0.1); color: var(--mute); box-shadow: none; }
+
+/* ── Mobile (≤560px) ── */
+@media (max-width: 560px) {
+  .landing { padding: 18px 16px; }
+  .big-wordmark { font-size: clamp(40px, 13vw, 72px); }
+  .tagline { font-size: 14px; margin-bottom: 32px; }
+  .topbar-right { gap: 14px; font-size: 12.5px; }
+  .topbar-right a:first-child { display: none; } /* keep just "Book a visit" */
+  .logo-chip img { height: 28px; }
+
+  .chat-top { padding: 14px 16px; }
+  .chat-session { gap: 9px; font-size: 12px; }
+  .chat-session > span:last-child { display: none; } /* hide subtitle, keep logo */
+  .messages { padding: 24px 16px 132px; gap: 18px; }
+  .composer { padding: 12px 16px 18px; }
+  .msg.user .msg-body, .msg.bot .msg-body { max-width: 92%; }
+  .tile.price .price-head, .tile.price .price-rows, .tile.price .price-total, .tile.price .price-foot { padding-left: 18px; padding-right: 18px; }
+  .price-row.highlight { margin: 0 -18px; padding-left: 18px; padding-right: 18px; }
+  .price-total-amt { font-size: 34px; }
+}
